@@ -53,6 +53,44 @@ class MeEndpointTests(APITestCase):
         self.assertEqual(data["access_label"], "Student")
 
 
+class AccountSelfEditTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("member1", "oldpass", access=User.Access.STUDENT)
+        self.client.force_authenticate(self.user)
+
+    def test_wrong_current_password_rejected(self):
+        res = self.client.patch("/api/auth/me/", {"current_password": "nope", "new_password": "x"}, format="json")
+        self.assertEqual(res.status_code, 400)
+
+    def test_change_password(self):
+        res = self.client.patch("/api/auth/me/",
+                                 {"current_password": "oldpass", "new_password": "brandnew1"}, format="json")
+        self.assertEqual(res.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("brandnew1"))
+
+    def test_rename_is_unique_checked(self):
+        User.objects.create_user("taken", "pw")
+        res = self.client.patch("/api/auth/me/",
+                                 {"current_password": "oldpass", "username": "taken"}, format="json")
+        self.assertEqual(res.status_code, 400)
+
+    def test_member_rename_cascades_to_borrowings(self):
+        from datetime import date, timedelta
+
+        from apps.catalog.models import Book
+        from apps.circulation.models import Borrowing, BorrowItem
+        bk = Book.objects.create(book_no="X1", book_title="X", book_copies=1, status=1)
+        b = Borrowing.objects.create(borrow_no="BRX", member_id="member1",
+                                     on_date=date.today(), due_date=date.today() + timedelta(days=7))
+        BorrowItem.objects.create(borrowing=b, book=bk, copies=1)
+        res = self.client.patch("/api/auth/me/",
+                                 {"current_password": "oldpass", "username": "member1-renamed"}, format="json")
+        self.assertEqual(res.status_code, 200)
+        b.refresh_from_db()
+        self.assertEqual(b.member_id, "member1-renamed")
+
+
 class StudentApiTests(APITestCase):
     def setUp(self):
         self.client.force_authenticate(User.objects.create_superuser("admin", "pw"))

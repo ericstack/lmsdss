@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext.jsx";
+import AccountModal from "../components/AccountModal.jsx";
 
 export default function MemberDashboard() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
+  const [showAccount, setShowAccount] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -40,8 +42,19 @@ export default function MemberDashboard() {
           <h1>📚 My Library</h1>
           <span className="muted">{user?.username} · {user?.access_label}</span>
         </div>
-        <button className="btn ghost" onClick={logout}>Log out</button>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button className="btn ghost" onClick={() => setShowAccount(true)}>My Account</button>
+          <button className="btn ghost" onClick={logout}>Log out</button>
+        </div>
       </header>
+
+      {showAccount && (
+        <AccountModal
+          currentUsername={user?.username}
+          onClose={() => setShowAccount(false)}
+          onSaved={(updated) => { updateUser(updated); setShowAccount(false); }}
+        />
+      )}
 
       <div className="member-grid">
         <section className="panel">

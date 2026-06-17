@@ -15,19 +15,55 @@ from .serializers import (
 
 class MeView(APIView):
     """Identity of the logged-in user, so the SPA can pick the right dashboard.
-    `is_member` is true for faculty/student accounts (access >= FACULTY)."""
+    `is_member` is true for faculty/student accounts (access >= FACULTY).
+
+    PATCH lets a user update their own username and/or password. Changes require
+    the current password. When a member renames, their borrowings' member_id is
+    updated in step so their borrowing history stays linked."""
 
     permission_classes = [IsAuthenticated]
 
-    def get(self, request):
-        u = request.user
-        return Response({
+    @staticmethod
+    def _payload(u):
+        return {
             "id": u.id,
             "username": u.username,
             "access": u.access,
             "access_label": u.get_access_display(),
             "is_member": u.access >= User.Access.FACULTY,
-        })
+        }
+
+    def get(self, request):
+        return Response(self._payload(request.user))
+
+    def patch(self, request):
+        from django.db import transaction
+
+        from apps.circulation.models import Borrowing
+
+        user = request.user
+        new_username = (request.data.get("username") or "").strip()
+        new_password = request.data.get("new_password") or ""
+        current_password = request.data.get("current_password") or ""
+
+        if not new_username and not new_password:
+            return Response({"detail": "Nothing to update."}, status=400)
+        if not user.check_password(current_password):
+            return Response({"current_password": "Current password is incorrect."}, status=400)
+
+        old_username = user.username
+        with transaction.atomic():
+            if new_username and new_username != old_username:
+                if User.objects.exclude(pk=user.pk).filter(username=new_username).exists():
+                    return Response({"username": "That username is already taken."}, status=400)
+                user.username = new_username
+                if user.access >= User.Access.FACULTY:
+                    Borrowing.objects.filter(member_id=old_username).update(member_id=new_username)
+            if new_password:
+                user.set_password(new_password)
+            user.save()
+
+        return Response(self._payload(user))
 
 
 class DepartmentViewSet(viewsets.ModelViewSet):

@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import AccountModal from "./AccountModal.jsx";
 
 const links = [
   { to: "/", label: "Dashboard", end: true },
@@ -16,8 +18,9 @@ const links = [
 ];
 
 export default function Layout() {
-  const { logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const navigate = useNavigate();
+  const [showAccount, setShowAccount] = useState(false);
 
   function handleLogout() {
     logout();
@@ -34,6 +37,9 @@ export default function Layout() {
           </NavLink>
         ))}
         <div className="spacer" />
+        <button className="logout-btn" style={{ marginBottom: 8 }} onClick={() => setShowAccount(true)}>
+          My Account
+        </button>
         <button className="logout-btn" onClick={handleLogout}>
           Log out
         </button>
@@ -41,6 +47,13 @@ export default function Layout() {
       <main className="main">
         <Outlet />
       </main>
+      {showAccount && (
+        <AccountModal
+          currentUsername={user?.username}
+          onClose={() => setShowAccount(false)}
+          onSaved={(updated) => { updateUser(updated); setShowAccount(false); }}
+        />
+      )}
     </div>
   );
 }
