@@ -1,0 +1,40 @@
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
+
+const links = [
+  { to: "/", label: "Dashboard", end: true },
+  { to: "/books", label: "Books" },
+  { to: "/students", label: "Students" },
+  { to: "/borrowings", label: "Borrowings" },
+  { to: "/recommendations", label: "DSS: Acquisitions" },
+];
+
+export default function Layout() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
+
+  return (
+    <div className="layout">
+      <nav className="sidebar">
+        <h1>📚 Library MS + DSS</h1>
+        {links.map((l) => (
+          <NavLink key={l.to} to={l.to} end={l.end}>
+            {l.label}
+          </NavLink>
+        ))}
+        <div className="spacer" />
+        <button className="logout-btn" onClick={handleLogout}>
+          Log out
+        </button>
+      </nav>
+      <main className="main">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
