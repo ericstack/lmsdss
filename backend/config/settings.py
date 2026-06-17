@@ -128,6 +128,12 @@ SIMPLE_JWT = {
 
 CORS_ALLOWED_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
 
+# SMS gateway (legacy used iTexMo). "console" logs instead of sending — the safe
+# default for dev. Set SMS_BACKEND=http + SMS_API_URL/SMS_API_KEY for real sends.
+SMS_BACKEND = os.getenv("SMS_BACKEND", "console")
+SMS_API_URL = os.getenv("SMS_API_URL", "https://www.itexmo.com/php_api/api.php")
+SMS_API_KEY = os.getenv("SMS_API_KEY", "")
+
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Asia/Manila"
 USE_I18N = True

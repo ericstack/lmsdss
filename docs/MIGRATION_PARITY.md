@@ -111,7 +111,7 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
 | `Message Info`, `Message Update Select`, `Message Editing` | `/api/message-templates/[{doc_id}/]` CRUD | ✅ |
 | `Maintenance`, `Maintenace_Edit`, `Checkdates` | `GET/PUT /api/settings/maintenance/` (singleton) | ✅ |
 | `Generate`, `Request` (random passcodes/req numbers) | server-side default/UUID | ➖ |
-| SMS sending (`legacy/core/sms.php`) | external task (Celery + provider) | ⬜ |
+| SMS sending (`legacy/core/sms.php`) | `apps/engagement/sms.py` + `send_overdue_notices` cmd | ✅ (Celery wiring optional) |
 
 ---
 
@@ -128,7 +128,13 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
   4. ~~Date-range filter params for the `*Report` actions~~ — ✅ done
      (`?from_date=&to_date=` on books, borrowings, book-requests).
   5. ~~Expose `MessageTemplate` viewset; add `MaintenanceSetting` model + endpoint~~ — ✅ done.
-  6. SMS as an async task against a provider (legacy used iTexMo). — ⬜ only remaining item.
+  6. ~~SMS against a provider (iTexMo)~~ — ✅ done: pluggable `send_sms` (console/http
+     backends, key from env) + `send_overdue_notices` management command. Wrap in a
+     Celery/RQ task + scheduler for production async sending.
+
+**All backend parity items are now complete.** Remaining work is optional polish:
+the React forms for the secondary resources (authors, catalogues, faculty, users,
+announcements) and wrapping SMS sends in a real task queue.
 - **Obsolete (➖):** random ID/passcode generators (`vin`, `author num`,
   `catalogue num`, `Generate`, `Request`) — replaced by DB-assigned PKs / UUID defaults.
 - **Frontend forms still to add (⬜):** authors, catalogues, publishers, faculty,
