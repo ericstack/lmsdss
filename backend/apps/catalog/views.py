@@ -24,23 +24,23 @@ class BookFilter(df.FilterSet):
 class BookViewSet(viewsets.ModelViewSet):
     queryset = Book.objects.select_related("category", "publisher", "library").prefetch_related("authors")
     serializer_class = BookSerializer
-    search_fields = ["book_no", "book_title", "isbn"]
+    search_fields = ["=id", "book_no", "book_title", "isbn"]
     filterset_class = BookFilter
 
 
 class AuthorViewSet(viewsets.ModelViewSet):
     queryset = Author.objects.all()
     serializer_class = AuthorSerializer
-    search_fields = ["author_name"]
+    search_fields = ["=id", "author_name"]
 
 
 class PublisherViewSet(viewsets.ModelViewSet):
     queryset = Publisher.objects.all()
     serializer_class = PublisherSerializer
-    search_fields = ["publisher_name"]
+    search_fields = ["=id", "publisher_name"]
 
 
 class CatalogueViewSet(viewsets.ModelViewSet):
     queryset = Catalogue.objects.all()
     serializer_class = CatalogueSerializer
-    search_fields = ["name", "catalogue_no"]
+    search_fields = ["=id", "name", "catalogue_no"]

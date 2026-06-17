@@ -67,14 +67,17 @@ export default function ResourceForm({ endpoint, fields, initial, onSaved, onCan
   }
 
   return (
-    <form onSubmit={handleSubmit} className="resource-form">
+    <form onSubmit={handleSubmit} className="resource-form" autoComplete="off">
       {error && <p className="error">{error}</p>}
-      {fields.map((f) => (
-        <div className="field" key={f.name}>
-          <label>{f.label}{f.required && " *"}</label>
-          {renderInput(f, values[f.name], options[f.name], setField)}
-        </div>
-      ))}
+      <div className="form-grid">
+        {fields.map((f) => (
+          // textarea and multi-selects span the full width; everything else is 2-up.
+          <div className={`field ${f.type === "textarea" || f.multiple ? "span2" : ""}`} key={f.name}>
+            <label>{f.label}{f.required && " *"}</label>
+            {renderInput(f, values[f.name], options[f.name], setField)}
+          </div>
+        ))}
+      </div>
       <div className="form-actions">
         <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
         <button className="btn" disabled={busy}>
@@ -83,6 +86,14 @@ export default function ResourceForm({ endpoint, fields, initial, onSaved, onCan
       </div>
     </form>
   );
+}
+
+// Human-friendly placeholder: explicit override, else derived from the label.
+function placeholderFor(f) {
+  if (f.placeholder) return f.placeholder;
+  if (f.type === "select" || f.type === "checkbox") return undefined;
+  if (f.type === "date") return undefined;
+  return `Enter ${f.label.replace(/\s*\*$/, "").toLowerCase()}`;
 }
 
 function seed(fields, initial) {
@@ -102,6 +113,7 @@ function renderInput(f, value, remoteOptions, setField) {
     case "textarea":
       return (
         <textarea rows={3} value={value ?? ""} required={f.required}
+          placeholder={placeholderFor(f)}
           onChange={(e) => setField(f.name, e.target.value)} />
       );
     case "checkbox":
@@ -130,6 +142,7 @@ function renderInput(f, value, remoteOptions, setField) {
     default:
       return (
         <input type={f.type} step={f.step} value={value ?? ""} required={f.required}
+          placeholder={placeholderFor(f)} autoComplete="off"
           onChange={(e) => setField(f.name, e.target.value)} />
       );
   }

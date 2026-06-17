@@ -17,7 +17,7 @@ from .serializers import (
 class BorrowBookViewSet(viewsets.ModelViewSet):
     queryset = Borrowing.objects.prefetch_related("items__book")
     serializer_class = BorrowingSerializer
-    search_fields = ["borrow_no", "member_id"]
+    search_fields = ["=id", "borrow_no", "member_id"]
     filterset_class = BorrowingFilter
 
     def get_serializer_class(self):
@@ -52,11 +52,11 @@ class BorrowBookViewSet(viewsets.ModelViewSet):
 class BookRequestViewSet(viewsets.ModelViewSet):
     queryset = BookRequest.objects.all()
     serializer_class = BookRequestSerializer
-    search_fields = ["book_title", "author", "request_no"]
+    search_fields = ["=id", "book_title", "author", "request_no"]
     filterset_class = BookRequestFilter
 
 
 class ActivityLogViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = ActivityLog.objects.all()
     serializer_class = ActivityLogSerializer
-    search_fields = ["member_no", "description"]
+    search_fields = ["=id", "member_no", "description"]
