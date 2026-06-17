@@ -25,6 +25,17 @@ class BorrowBookViewSet(viewsets.ModelViewSet):
             return IssueSerializer
         return BorrowingSerializer
 
+    @action(detail=False, methods=["post"])
+    def reserve(self, request):
+        """Reserve books for a member (legacy Book_Reserve). Same nested payload as
+        issuing, but the borrowing is created with activity=reserved. Cancel a
+        reservation with DELETE /api/borrowings/{id}/."""
+        data = {**request.data, "activity": Borrowing.Activity.RESERVED}
+        serializer = IssueSerializer(data=data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
     @action(detail=True, methods=["post"])
     def return_book(self, request, pk=None):
         borrowing = self.get_object()
@@ -34,7 +45,7 @@ class BorrowBookViewSet(viewsets.ModelViewSet):
         borrowing.return_date = date.today()
         borrowing.activity = Borrowing.Activity.RETURNED
         borrowing.save(update_fields=["returned", "return_date", "activity"])
-        return Response(self.get_serializer(borrowing).data)
+        return Response(BorrowingSerializer(borrowing, context={"request": request}).data)
 
 
 class BookRequestViewSet(viewsets.ModelViewSet):

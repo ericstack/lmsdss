@@ -44,7 +44,7 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
 | Legacy action(s) | New endpoint | Status |
 |---|---|---|
 | `Faculty`, `facultyindex`, `Fetch Faculty Data` | `GET /api/faculty/` | ✅ |
-| `addFaculty` (+ auto user) | `POST /api/faculty/` | ✅ (auto-user: 🟡 do in serializer/signal) |
+| `addFaculty` (+ auto user) | `POST /api/faculty/` | ✅ (auto-user signal ✅) |
 | `Edit Faculty` | `PATCH /api/faculty/{id}/` | ✅ (UI ⬜) |
 | `Users`, `userIndex`, `Fetch User Data` | `GET /api/users/` | ✅ |
 | `addUser`, `Insert` | `POST /api/users/` | ✅ (UI ⬜) |
@@ -63,15 +63,15 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
 | `IssueList`, `BookSL2` | `GET /api/borrowings/?search=` | ✅ |
 | `addIssueBook` (multi-book issue + copy decrement) | `POST /api/borrowings/` (nested items + availability check) | ✅ (UI: Issue Books form ✅) |
 | `returnBook`, `ReturnInfo` | `POST /api/borrowings/{id}/return_book/` | ✅ |
-| `Book_Reserve`, `Reserve Book`, `Book_select` | `POST /api/borrowings/` w/ `activity=reserved` | 🟡 reserve action needed |
-| `ReserveDel`, `DeleteReverse` | `DELETE /api/borrowings/{id}/` / PATCH | 🟡 |
+| `Book_Reserve`, `Reserve Book` | `POST /api/borrowings/reserve/` (activity=reserved) | ✅ |
+| `ReserveDel`, `DeleteReverse` | `DELETE /api/borrowings/{id}/` | ✅ |
 | `Time Over` (overdue check) | `GET /api/dss/summary/` (overdue count) | ✅ |
 
 ## Book requests
 | Legacy action(s) | New endpoint | Status |
 |---|---|---|
 | `Book Request`, `BookRequestReport`, `Fetch Request Data` | `GET /api/book-requests/` | ✅ |
-| `addRequest` (+ notification) | `POST /api/book-requests/` | ✅ (notification: 🟡 signal) |
+| `addRequest` (+ notification) | `POST /api/book-requests/` | ✅ (notification signal ✅) |
 | `Edit Request` | `PATCH /api/book-requests/{id}/` | ✅ (UI ⬜) |
 | `approveRequest` | `PATCH /api/book-requests/{id}/ {status:1}` | ✅ |
 
@@ -80,7 +80,7 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
 |---|---|---|
 | `Announcements`, `announcementIndex`, `Bulliten`, `Fetch Announcement Data` | `GET /api/announcements/` | ✅ |
 | `addAnnouncement`, `Edit Announcement` | `POST/PATCH /api/announcements/` | ✅ (UI ⬜) |
-| `addFeedBack` (+ notification) | `POST /api/feedback/` | ✅ (notification: 🟡) |
+| `addFeedBack` (+ notification) | `POST /api/feedback/` | ✅ (notification signal ✅) |
 | `RequestNotification`, `FeedBackNotification`, `PanelNotification` | `GET /api/notifications/?kind=&seen=` | ✅ |
 | mark-notification-read (`view`) | `PATCH /api/notifications/{id}/ {seen:true}` | ✅ |
 
@@ -122,9 +122,9 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
 - **Remaining backend work (🟡/⬜):**
   1. ~~`addIssueBook` nested write~~ — ✅ done (`IssueSerializer`: writable nested
      create with per-title availability validation and auto `borrow_no`).
-  2. Reserve / reserve-delete actions on the borrowings viewset.
-  3. Signals to auto-create a notification on new request/feedback, and an auto-user
-     when a faculty is created.
+  2. ~~Reserve / reserve-delete actions~~ — ✅ done (`POST /api/borrowings/reserve/`
+     + standard `DELETE` to cancel).
+  3. ~~Signals: notification on new request/feedback, auto-user on faculty create~~ — ✅ done.
   4. Date-range filter params on list endpoints to replace the four `*Report` actions.
   5. Expose `MessageTemplate` viewset; add a `MaintenanceSetting` model + endpoint.
   6. SMS as an async task against a provider (legacy used iTexMo).
