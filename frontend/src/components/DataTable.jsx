@@ -2,7 +2,12 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 
-export default function DataTable({ endpoint, columns, searchPlaceholder = "Search…" }) {
+export default function DataTable({
+  endpoint,
+  columns,
+  searchPlaceholder = "Search…",
+  toolbarRight = null,
+}) {
   const [rows, setRows] = useState([]);
   const [count, setCount] = useState(0);
   const [search, setSearch] = useState("");
@@ -33,8 +38,9 @@ export default function DataTable({ endpoint, columns, searchPlaceholder = "Sear
 
   return (
     <div>
-      <div className="toolbar">
+      <div className="toolbar" style={{ maxWidth: "none", justifyContent: "space-between" }}>
         <input
+          style={{ maxWidth: 420 }}
           placeholder={searchPlaceholder}
           value={search}
           onChange={(e) => {
@@ -42,6 +48,7 @@ export default function DataTable({ endpoint, columns, searchPlaceholder = "Sear
             setSearch(e.target.value);
           }}
         />
+        {toolbarRight}
       </div>
       {error && <p className="error">{error}</p>}
       <div className="panel" style={{ marginTop: 0 }}>
