@@ -3,6 +3,20 @@
 ## Overview
 The **Library Management System and Decision Support System** is a comprehensive software solution designed to streamline library operations while integrating decision-making capabilities for efficient management. It facilitates book cataloging, borrowing, returning, and user management while providing analytical insights to assist in strategic decision-making.
 
+## Repository structure
+The project is being migrated from the original PHP app to a Django + React stack.
+
+| Path | Description |
+|------|-------------|
+| `backend/` | Django + DRF REST API (new). See `backend/README.md`. |
+| `frontend/` | React (Vite) SPA (new). See `frontend/README.md`. |
+| `docs/` | Migration docs, incl. `MIGRATION_PARITY.md`. |
+| `legacy/` | Original PHP/MySQL application (reference only). |
+
+The new stack lives on the `migration/django-react` branch. The legacy PHP code
+is retained under `legacy/` for reference during the migration and will be
+removed once parity is reached.
+
 ## Features
 - **Library Management**:
   - Book cataloging and categorization

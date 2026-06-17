@@ -1,6 +1,6 @@
 # Legacy `action.php` → Django REST API Parity Checklist
 
-Maps every distinct operation in the legacy PHP router (`core/action.php`, ~89
+Maps every distinct operation in the legacy PHP router (`legacy/core/action.php`, ~89
 action handlers) to its replacement in the new Django + DRF API, with status.
 
 **Legend:** ✅ done · 🟡 partial / needs wiring · ⬜ not yet built · ➖ obsolete (not migrating)
@@ -111,7 +111,7 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
 | `Message Info`, `Message Update Select`, `Message Editing` | message-template CRUD (model exists) | 🟡 expose ViewSet |
 | `Maintenance`, `Maintenace_Edit`, `Checkdates` | settings model + endpoint | ⬜ |
 | `Generate`, `Request` (random passcodes/req numbers) | server-side default/UUID | ➖ |
-| SMS sending (`core/sms.php`) | external task (Celery + provider) | ⬜ |
+| SMS sending (`legacy/core/sms.php`) | external task (Celery + provider) | ⬜ |
 
 ---
 
