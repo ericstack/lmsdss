@@ -40,6 +40,19 @@ class FacultyAutoUserSignalTests(APITestCase):
         self.assertIsNotNone(authenticate(username="FAC-10", password="pin"))
 
 
+class MeEndpointTests(APITestCase):
+    def test_me_flags_member_vs_staff(self):
+        staff = User.objects.create_superuser("admin", "pw")
+        self.client.force_authenticate(staff)
+        self.assertFalse(self.client.get("/api/auth/me/").data["is_member"])
+
+        member = User.objects.create_user("2021-1", "pw", access=User.Access.STUDENT)
+        self.client.force_authenticate(member)
+        data = self.client.get("/api/auth/me/").data
+        self.assertTrue(data["is_member"])
+        self.assertEqual(data["access_label"], "Student")
+
+
 class StudentApiTests(APITestCase):
     def setUp(self):
         self.client.force_authenticate(User.objects.create_superuser("admin", "pw"))

@@ -26,6 +26,14 @@ class BorrowBookViewSet(viewsets.ModelViewSet):
             return IssueSerializer
         return BorrowingSerializer
 
+    def get_queryset(self):
+        # Members (faculty/student) only ever see their own borrowings.
+        qs = super().get_queryset()
+        user = self.request.user
+        if getattr(user, "access", 0) >= 4:  # FACULTY/STUDENT
+            return qs.filter(member_id=user.username)
+        return qs
+
     @action(detail=False, methods=["post"])
     def reserve(self, request):
         """Reserve books for a member (legacy Book_Reserve). Same nested payload as

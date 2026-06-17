@@ -76,3 +76,12 @@ class CirculationFlowTests(APITestCase):
     def test_requires_authentication(self):
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get("/api/borrowings/").status_code, 401)
+
+    def test_member_sees_only_own_borrowings(self):
+        self._issue([{"book": self.b1.id, "copies": 1}], member="MINE")
+        self._issue([{"book": self.b2.id, "copies": 1}], member="OTHER")
+        member = User.objects.create_user("MINE", "pw", access=User.Access.STUDENT)
+        self.client.force_authenticate(member)
+        res = self.client.get("/api/borrowings/")
+        self.assertEqual(res.data["count"], 1)
+        self.assertEqual(res.data["results"][0]["member_id"], "MINE")

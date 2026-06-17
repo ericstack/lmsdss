@@ -1,4 +1,7 @@
 from rest_framework import viewsets
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import Course, Department, Faculty, Student, User
 from .serializers import (
@@ -8,6 +11,23 @@ from .serializers import (
     StudentSerializer,
     UserSerializer,
 )
+
+
+class MeView(APIView):
+    """Identity of the logged-in user, so the SPA can pick the right dashboard.
+    `is_member` is true for faculty/student accounts (access >= FACULTY)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        u = request.user
+        return Response({
+            "id": u.id,
+            "username": u.username,
+            "access": u.access,
+            "access_label": u.get_access_display(),
+            "is_member": u.access >= User.Access.FACULTY,
+        })
 
 
 class DepartmentViewSet(viewsets.ModelViewSet):

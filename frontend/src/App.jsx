@@ -13,13 +13,26 @@ import Publishers from "./pages/Publishers.jsx";
 import Faculty from "./pages/Faculty.jsx";
 import Users from "./pages/Users.jsx";
 import Announcements from "./pages/Announcements.jsx";
+import MemberDashboard from "./pages/MemberDashboard.jsx";
 
 function Protected({ children }) {
-  const { isAuthed } = useAuth();
+  const { isAuthed, loading } = useAuth();
+  if (loading) return null;
   return isAuthed ? children : <Navigate to="/login" replace />;
 }
 
 export default function App() {
+  const { isAuthed, user, loading } = useAuth();
+
+  // Members (faculty/student) get a dedicated, read-only dashboard.
+  if (isAuthed && !loading && user?.is_member) {
+    return (
+      <Routes>
+        <Route path="*" element={<MemberDashboard />} />
+      </Routes>
+    );
+  }
+
   return (
     <Routes>
       <Route path="/login" element={<Login />} />

@@ -71,6 +71,24 @@ input, select {
 .badge.ok { background: #e3f4ea; color: var(--primary-dark); }
 .badge.bad { background: #fbe4e2; color: #c0392b; }
 
+.member-wrap { max-width: 1000px; margin: 0 auto; padding: 22px 24px 60px; }
+.member-top {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+}
+.member-top h1 { margin: 0 0 2px; font-size: 20px; }
+.member-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.member-grid .span-full { grid-column: 1 / -1; }
+@media (max-width: 720px) { .member-grid { grid-template-columns: 1fr; } }
+.search-results { margin-top: 12px; }
+.result-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.announcement { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.announcement:last-child { border-bottom: 0; }
+.ann-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
+
 .login-wrap { display: grid; place-items: center; min-height: 100vh; }
 .login-box {
   background: var(--card); padding: 34px; border-radius: 12px; width: 340px;
