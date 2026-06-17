@@ -55,6 +55,9 @@ class BookRequest(models.Model):
     status = models.IntegerField(choices=Status.choices, default=Status.PENDING)
     requested_by = models.CharField(max_length=50, blank=True, help_text="user/faculty identifier")
 
+    class Meta:
+        ordering = ["-date_requested", "-id"]
+
     def __str__(self):
         return self.book_title
 

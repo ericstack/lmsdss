@@ -4,12 +4,18 @@ from django.db import models
 class Author(models.Model):
     author_name = models.CharField(max_length=150)
 
+    class Meta:
+        ordering = ["author_name"]
+
     def __str__(self):
         return self.author_name
 
 
 class Publisher(models.Model):
     publisher_name = models.CharField(max_length=150)
+
+    class Meta:
+        ordering = ["publisher_name"]
 
     def __str__(self):
         return self.publisher_name
@@ -20,6 +26,9 @@ class Catalogue(models.Model):
 
     catalogue_no = models.CharField(max_length=50, blank=True)
     name = models.CharField(max_length=150)
+
+    class Meta:
+        ordering = ["name"]
 
     def __str__(self):
         return self.name
@@ -58,6 +67,9 @@ class Book(models.Model):
     location = models.CharField(max_length=100, blank=True)
     image = models.ImageField(upload_to="books/", blank=True, null=True)
     status = models.IntegerField(choices=Status.choices, default=Status.NEW)
+
+    class Meta:
+        ordering = ["book_title"]
 
     def __str__(self):
         return f"{self.book_no} - {self.book_title}"

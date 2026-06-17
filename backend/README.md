@@ -41,6 +41,15 @@ DB_ENGINE=django.db.backends.sqlite3 python manage.py runserver
 - `GET /api/dss/popular-books/?days=90` — usage trends
 - `GET /api/dss/recommendations/` — acquisition recommendations (demand vs. stock)
 
+## Tests
+```bash
+DB_ENGINE=django.db.backends.sqlite3 python manage.py test
+```
+19 API tests cover JWT auth + legacy-MD5 upgrade, the faculty auto-user and
+request/feedback notification signals, book/student CRUD with ID search, the
+issue → availability-check → return / reserve circulation flow, the maintenance
+singleton, and the DSS summary/popular endpoints.
+
 ## Security improvements over the legacy app
 - ORM everywhere → no SQL injection (legacy: raw string concatenation)
 - Real password hashing (PBKDF2); legacy MD5 hashes verified once then

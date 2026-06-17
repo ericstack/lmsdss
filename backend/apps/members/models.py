@@ -6,6 +6,9 @@ class Department(models.Model):
     department_name = models.CharField(max_length=150)
     department_code = models.CharField(max_length=20, unique=True)
 
+    class Meta:
+        ordering = ["department_name"]
+
     def __str__(self):
         return self.department_name
 
@@ -18,6 +21,9 @@ class Course(models.Model):
         to_field="department_code", db_column="department_code", related_name="courses",
     )
     num_year = models.PositiveSmallIntegerField(default=4)
+
+    class Meta:
+        ordering = ["course_name"]
 
     def __str__(self):
         return self.course_name
@@ -61,6 +67,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     objects = UserManager()
     USERNAME_FIELD = "username"
 
+    class Meta:
+        ordering = ["username"]
+
     @property
     def is_active(self):
         return self.active
@@ -88,6 +97,9 @@ class Student(models.Model):
     active = models.BooleanField(default=True)
     image = models.ImageField(upload_to="student_images/", blank=True, null=True)
 
+    class Meta:
+        ordering = ["student_name"]
+
     def __str__(self):
         return f"{self.student_id} - {self.student_name}"
 
@@ -102,6 +114,7 @@ class Faculty(models.Model):
 
     class Meta:
         verbose_name_plural = "Faculty"
+        ordering = ["faculty_name"]
 
     def __str__(self):
         return f"{self.faculty_no} - {self.faculty_name}"
