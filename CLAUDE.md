@@ -11,7 +11,7 @@ the `migration/django-react` branch.
 | Path | What |
 |------|------|
 | `backend/` | Django 5.1 + DRF API. Apps under `backend/apps/`: `members`, `catalog`, `circulation`, `engagement`, `dss`. |
-| `frontend/` | React 18 + Vite SPA. |
+| `frontend/` | React 18 + Vite SPA. Charts use Recharts. |
 | `legacy/` | Original PHP app — **reference only, do not modify**. |
 | `docs/` | `MIGRATION_PARITY.md` maps every legacy `action.php` handler → new endpoint. |
 
@@ -48,6 +48,9 @@ cd backend && DB_ENGINE=django.db.backends.sqlite3 SECRET_KEY=test-key-long-enou
   cascades to `Borrowing.member_id` (see `MeView.patch`).
 - SMS gateway defaults to the `console` backend (logs only); `http` backend +
   `SMS_API_KEY` for real sends. See `apps/engagement/sms.py`.
+- DSS analytics endpoints back the staff dashboard charts: `/api/dss/summary/`,
+  `/api/dss/trend/`, `/api/dss/categories/`, `/api/dss/popular-books/`,
+  `/api/dss/recommendations/`.
 - Legacy DB migration: `python manage.py etl_legacy` (idempotent; needs `LEGACY_DB_*`).
 - Port 8000 may be occupied by another local app — this project uses **8001** for the
   backend; the Vite proxy target is set via `VITE_API_TARGET`.
