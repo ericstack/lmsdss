@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { api } from "../api/client";
 import DataTable from "../components/DataTable.jsx";
+import Modal from "../components/Modal.jsx";
+import IssueForm from "../components/IssueForm.jsx";
 
 export default function Borrowings() {
-  // Bump `reloadKey` to force the table to refetch after a return action.
+  // Bump `reloadKey` to force the table to refetch after a return/issue action.
   const [reloadKey, setReloadKey] = useState(0);
   const [busyId, setBusyId] = useState(null);
+  const [issuing, setIssuing] = useState(false);
 
   async function returnBook(id) {
     setBusyId(id);
@@ -54,7 +57,16 @@ export default function Borrowings() {
         endpoint="/borrowings/"
         columns={columns}
         searchPlaceholder="Search borrow no or member…"
+        toolbarRight={<button className="btn" onClick={() => setIssuing(true)}>+ Issue Books</button>}
       />
+      {issuing && (
+        <Modal title="Issue Books" onClose={() => setIssuing(false)}>
+          <IssueForm
+            onCancel={() => setIssuing(false)}
+            onIssued={() => { setIssuing(false); setReloadKey((k) => k + 1); }}
+          />
+        </Modal>
+      )}
     </div>
   );
 }

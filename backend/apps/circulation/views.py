@@ -9,6 +9,7 @@ from .serializers import (
     ActivityLogSerializer,
     BookRequestSerializer,
     BorrowingSerializer,
+    IssueSerializer,
 )
 
 
@@ -17,6 +18,12 @@ class BorrowBookViewSet(viewsets.ModelViewSet):
     serializer_class = BorrowingSerializer
     search_fields = ["borrow_no", "member_id"]
     filterset_fields = ["returned", "activity", "member_id"]
+
+    def get_serializer_class(self):
+        # Issuing books is a nested write (header + line items + availability check).
+        if self.action == "create":
+            return IssueSerializer
+        return BorrowingSerializer
 
     @action(detail=True, methods=["post"])
     def return_book(self, request, pk=None):

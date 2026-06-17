@@ -64,5 +64,10 @@ class Book(models.Model):
 
     @property
     def copies_available(self):
-        active = self.borrowings.filter(returned=False).count()
-        return max(self.book_copies - active, 0)
+        # Copies currently out = sum of line items on borrowings not yet returned.
+        out = (
+            self.borrow_items.filter(borrowing__returned=False)
+            .aggregate(n=models.Sum("copies"))["n"]
+            or 0
+        )
+        return max(self.book_copies - out, 0)

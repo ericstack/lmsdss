@@ -61,7 +61,7 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
 |---|---|---|
 | `Issue Book`, `bookIssuedIndex`, `BookIssueReport` | `GET /api/borrowings/` | ✅ |
 | `IssueList`, `BookSL2` | `GET /api/borrowings/?search=` | ✅ |
-| `addIssueBook` (multi-book issue + copy decrement) | `POST /api/borrowings/` (+ items) | 🟡 nested-write action needed |
+| `addIssueBook` (multi-book issue + copy decrement) | `POST /api/borrowings/` (nested items + availability check) | ✅ (UI: Issue Books form ✅) |
 | `returnBook`, `ReturnInfo` | `POST /api/borrowings/{id}/return_book/` | ✅ |
 | `Book_Reserve`, `Reserve Book`, `Book_select` | `POST /api/borrowings/` w/ `activity=reserved` | 🟡 reserve action needed |
 | `ReserveDel`, `DeleteReverse` | `DELETE /api/borrowings/{id}/` / PATCH | 🟡 |
@@ -120,8 +120,8 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
   announcements, feedback, notifications, borrowings, logs** — ✅ API done; books &
   students also have full create/edit/delete UI.
 - **Remaining backend work (🟡/⬜):**
-  1. `addIssueBook` nested write — create a `Borrowing` + `BorrowItem`s and decrement
-     copies in one action (custom DRF `@action` or a writable nested serializer).
+  1. ~~`addIssueBook` nested write~~ — ✅ done (`IssueSerializer`: writable nested
+     create with per-title availability validation and auto `borrow_no`).
   2. Reserve / reserve-delete actions on the borrowings viewset.
   3. Signals to auto-create a notification on new request/feedback, and an auto-user
      when a faculty is created.
