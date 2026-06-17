@@ -49,7 +49,25 @@ DB_ENGINE=django.db.backends.sqlite3 python manage.py runserver
 - Secrets in `.env`, never in source (legacy: DB root password & SMS key hardcoded)
 - `ImageField` upload validation (legacy: unrestricted `move_uploaded_file`)
 
-## Data migration
-Models are greenfield-managed. To carry over existing data, either run
-`manage.py inspectdb` against the old `db_lms` and write a one-off ETL script, or
-point a staging copy at these models. See the migration checklist in the PR.
+## Data migration (legacy db_lms → new models)
+The `etl_legacy` management command migrates the old PHP MySQL database into the
+new models. Point it at the legacy DB with `LEGACY_DB_*` vars in `.env`, then:
+
+```bash
+python manage.py migrate                 # build the new schema first
+python manage.py etl_legacy --dry-run    # preview counts, roll back
+python manage.py etl_legacy              # migrate for real
+python manage.py etl_legacy --only books # re-run a single step
+python manage.py etl_legacy --flush      # wipe target rows, then import
+```
+
+It is **idempotent** (re-running matches on natural keys and updates in place)
+and handles the legacy schema's quirks:
+- comma-separated `book.author` ids → `Book.authors` M2M
+- repeated `borrow_no` rows in `borrow_book` → one `Borrowing` header + `BorrowItem` lines,
+  joined with `borrow_details` for member/lifecycle
+- legacy MD5 `users.password` → stored as `unsalted_md5$…` so users log in and get
+  auto-upgraded to PBKDF2 on first successful login
+- typo columns (`contacs`, `maintenace`) and image-path prefixes normalized
+
+Steps tolerate missing tables/columns and report what they skip rather than aborting.

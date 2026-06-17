@@ -78,6 +78,20 @@ else:
         }
     }
 
+# Optional read-only connection to the legacy PHP MySQL database, used only by
+# the `etl_legacy` management command. Set LEGACY_DB_NAME in .env to enable.
+if os.getenv("LEGACY_DB_NAME"):
+    DATABASES["legacy"] = {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.getenv("LEGACY_DB_NAME"),
+        "USER": os.getenv("LEGACY_DB_USER", "root"),
+        "PASSWORD": os.getenv("LEGACY_DB_PASSWORD", ""),
+        "HOST": os.getenv("LEGACY_DB_HOST", "127.0.0.1"),
+        "PORT": os.getenv("LEGACY_DB_PORT", "3306"),
+        "OPTIONS": {"charset": "utf8mb4"},
+        "TIME_ZONE": "Asia/Manila",
+    }
+
 AUTH_USER_MODEL = "members.User"
 
 AUTH_PASSWORD_VALIDATORS = [
