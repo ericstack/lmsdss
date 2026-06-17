@@ -4,8 +4,14 @@ import { useAuth } from "../context/AuthContext.jsx";
 const links = [
   { to: "/", label: "Dashboard", end: true },
   { to: "/books", label: "Books" },
+  { to: "/authors", label: "Authors" },
+  { to: "/catalogues", label: "Catalogues" },
+  { to: "/publishers", label: "Publishers" },
   { to: "/students", label: "Students" },
+  { to: "/faculty", label: "Faculty" },
+  { to: "/users", label: "Users" },
   { to: "/borrowings", label: "Borrowings" },
+  { to: "/announcements", label: "Announcements" },
   { to: "/recommendations", label: "DSS: Acquisitions" },
 ];
 

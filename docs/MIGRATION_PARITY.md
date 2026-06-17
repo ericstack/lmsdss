@@ -132,9 +132,11 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
      backends, key from env) + `send_overdue_notices` management command. Wrap in a
      Celery/RQ task + scheduler for production async sending.
 
-**All backend parity items are now complete.** Remaining work is optional polish:
-the React forms for the secondary resources (authors, catalogues, faculty, users,
-announcements) and wrapping SMS sends in a real task queue.
+**All backend parity items are now complete**, and the React UI now has full
+create/edit/delete for every primary resource: books, students, **authors,
+catalogues, publishers, faculty, users, announcements** (via the generic
+`CrudResource` + `ResourceForm`). Remaining work is optional polish: wrapping SMS
+sends in a real task queue (Celery/RQ + scheduler).
 - **Obsolete (➖):** random ID/passcode generators (`vin`, `author num`,
   `catalogue num`, `Generate`, `Request`) — replaced by DB-assigned PKs / UUID defaults.
 - **Frontend forms still to add (⬜):** authors, catalogues, publishers, faculty,

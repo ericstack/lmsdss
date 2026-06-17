@@ -7,6 +7,12 @@ import Books from "./pages/Books.jsx";
 import Students from "./pages/Students.jsx";
 import Borrowings from "./pages/Borrowings.jsx";
 import Recommendations from "./pages/Recommendations.jsx";
+import Authors from "./pages/Authors.jsx";
+import Catalogues from "./pages/Catalogues.jsx";
+import Publishers from "./pages/Publishers.jsx";
+import Faculty from "./pages/Faculty.jsx";
+import Users from "./pages/Users.jsx";
+import Announcements from "./pages/Announcements.jsx";
 
 function Protected({ children }) {
   const { isAuthed } = useAuth();
@@ -27,8 +33,14 @@ export default function App() {
       >
         <Route index element={<Dashboard />} />
         <Route path="books" element={<Books />} />
+        <Route path="authors" element={<Authors />} />
+        <Route path="catalogues" element={<Catalogues />} />
+        <Route path="publishers" element={<Publishers />} />
         <Route path="students" element={<Students />} />
+        <Route path="faculty" element={<Faculty />} />
+        <Route path="users" element={<Users />} />
         <Route path="borrowings" element={<Borrowings />} />
+        <Route path="announcements" element={<Announcements />} />
         <Route path="recommendations" element={<Recommendations />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
