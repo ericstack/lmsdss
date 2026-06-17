@@ -4,6 +4,7 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from .filters import BookRequestFilter, BorrowingFilter
 from .models import ActivityLog, BookRequest, Borrowing
 from .serializers import (
     ActivityLogSerializer,
@@ -17,7 +18,7 @@ class BorrowBookViewSet(viewsets.ModelViewSet):
     queryset = Borrowing.objects.prefetch_related("items__book")
     serializer_class = BorrowingSerializer
     search_fields = ["borrow_no", "member_id"]
-    filterset_fields = ["returned", "activity", "member_id"]
+    filterset_class = BorrowingFilter
 
     def get_serializer_class(self):
         # Issuing books is a nested write (header + line items + availability check).
@@ -52,7 +53,7 @@ class BookRequestViewSet(viewsets.ModelViewSet):
     queryset = BookRequest.objects.all()
     serializer_class = BookRequestSerializer
     search_fields = ["book_title", "author", "request_no"]
-    filterset_fields = ["status"]
+    filterset_class = BookRequestFilter
 
 
 class ActivityLogViewSet(viewsets.ReadOnlyModelViewSet):

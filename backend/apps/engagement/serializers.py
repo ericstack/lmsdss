@@ -1,6 +1,12 @@
 from rest_framework import serializers
 
-from .models import Announcement, Feedback, MessageTemplate, Notification
+from .models import (
+    Announcement,
+    Feedback,
+    MaintenanceSetting,
+    MessageTemplate,
+    Notification,
+)
 
 
 class AnnouncementSerializer(serializers.ModelSerializer):
@@ -27,3 +33,9 @@ class MessageTemplateSerializer(serializers.ModelSerializer):
     class Meta:
         model = MessageTemplate
         fields = "__all__"
+
+
+class MaintenanceSettingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MaintenanceSetting
+        fields = ["loan_days", "penalty_per_day", "max_books"]

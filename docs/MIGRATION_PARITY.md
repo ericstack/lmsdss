@@ -95,7 +95,7 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
 | Legacy action(s) | New endpoint | Status |
 |---|---|---|
 | `Total Books`, `Total Student`, `Total Borrow Books`, `Total Return Books` | `GET /api/dss/summary/` | ✅ |
-| `bookReport`, `studentReport`, `BookIssueReport`, `BookRequestReport` | filtered list endpoints (`?from=&to=&status=`) | 🟡 add date-range filters |
+| `bookReport`, `studentReport`, `BookIssueReport`, `BookRequestReport` | filtered list endpoints (`?from_date=&to_date=&status=`) | ✅ |
 | usage trends (new) | `GET /api/dss/popular-books/` | ✅ |
 | acquisition recommendations (new) | `GET /api/dss/recommendations/` | ✅ |
 
@@ -108,8 +108,8 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
 ## Messaging templates & maintenance config
 | Legacy action(s) | New endpoint | Status |
 |---|---|---|
-| `Message Info`, `Message Update Select`, `Message Editing` | message-template CRUD (model exists) | 🟡 expose ViewSet |
-| `Maintenance`, `Maintenace_Edit`, `Checkdates` | settings model + endpoint | ⬜ |
+| `Message Info`, `Message Update Select`, `Message Editing` | `/api/message-templates/[{doc_id}/]` CRUD | ✅ |
+| `Maintenance`, `Maintenace_Edit`, `Checkdates` | `GET/PUT /api/settings/maintenance/` (singleton) | ✅ |
 | `Generate`, `Request` (random passcodes/req numbers) | server-side default/UUID | ➖ |
 | SMS sending (`legacy/core/sms.php`) | external task (Celery + provider) | ⬜ |
 
@@ -125,9 +125,10 @@ DRF gives most CRUD/list/fetch operations for free via ViewSets, so the legacy
   2. ~~Reserve / reserve-delete actions~~ — ✅ done (`POST /api/borrowings/reserve/`
      + standard `DELETE` to cancel).
   3. ~~Signals: notification on new request/feedback, auto-user on faculty create~~ — ✅ done.
-  4. Date-range filter params on list endpoints to replace the four `*Report` actions.
-  5. Expose `MessageTemplate` viewset; add a `MaintenanceSetting` model + endpoint.
-  6. SMS as an async task against a provider (legacy used iTexMo).
+  4. ~~Date-range filter params for the `*Report` actions~~ — ✅ done
+     (`?from_date=&to_date=` on books, borrowings, book-requests).
+  5. ~~Expose `MessageTemplate` viewset; add `MaintenanceSetting` model + endpoint~~ — ✅ done.
+  6. SMS as an async task against a provider (legacy used iTexMo). — ⬜ only remaining item.
 - **Obsolete (➖):** random ID/passcode generators (`vin`, `author num`,
   `catalogue num`, `Generate`, `Request`) — replaced by DB-assigned PKs / UUID defaults.
 - **Frontend forms still to add (⬜):** authors, catalogues, publishers, faculty,

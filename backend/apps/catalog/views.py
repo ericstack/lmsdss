@@ -1,3 +1,4 @@
+import django_filters as df
 from rest_framework import viewsets
 
 from .models import Author, Book, Catalogue, Publisher
@@ -9,11 +10,22 @@ from .serializers import (
 )
 
 
+class BookFilter(df.FilterSet):
+    """Status + date-received range filtering (legacy bookReport)."""
+
+    from_date = df.DateFilter(field_name="date_receive", lookup_expr="gte")
+    to_date = df.DateFilter(field_name="date_receive", lookup_expr="lte")
+
+    class Meta:
+        model = Book
+        fields = ["status", "category", "publisher", "library", "from_date", "to_date"]
+
+
 class BookViewSet(viewsets.ModelViewSet):
     queryset = Book.objects.select_related("category", "publisher", "library").prefetch_related("authors")
     serializer_class = BookSerializer
     search_fields = ["book_no", "book_title", "isbn"]
-    filterset_fields = ["status", "category", "publisher", "library"]
+    filterset_class = BookFilter
 
 
 class AuthorViewSet(viewsets.ModelViewSet):

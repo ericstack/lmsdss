@@ -30,12 +30,14 @@ router.register("logs", circ_views.ActivityLogViewSet)
 router.register("announcements", eng_views.AnnouncementViewSet)
 router.register("feedback", eng_views.FeedbackViewSet)
 router.register("notifications", eng_views.NotificationViewSet)
+router.register("message-templates", eng_views.MessageTemplateViewSet)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/login/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/auth/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("api/", include(router.urls)),
+    path("api/settings/maintenance/", eng_views.MaintenanceSettingView.as_view(), name="maintenance"),
     path("api/dss/", include("apps.dss.urls")),
 ]
 
