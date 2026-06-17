@@ -1,0 +1,13 @@
+# Local-only Claude notes (may contain demo creds / machine specifics)
+CLAUDE.local.md
+
+# Python / Django
+*.pyc
+__pycache__/
+*.sqlite3
+.venv/
+.env
+
+# Node / Vite
+node_modules/
+dist/
