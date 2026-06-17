@@ -112,3 +112,20 @@ input, select {
 .resource-form label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
 .resource-form textarea { width: 100%; font-family: inherit; padding: 9px 11px; border: 1px solid var(--border); border-radius: 6px; }
 .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+.search-select { position: relative; }
+.search-select > input { width: 100%; }
+.ss-clear {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 18px; line-height: 1;
+}
+.ss-list {
+  position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 2px);
+  margin: 0; padding: 4px; list-style: none; background: #fff;
+  border: 1px solid var(--border); border-radius: 8px; max-height: 220px; overflow: auto;
+  box-shadow: 0 6px 18px rgba(0,0,0,.12);
+}
+.ss-opt { padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.ss-opt.active { background: #eef5f0; }
+.ss-opt.disabled { color: var(--muted); cursor: not-allowed; }
+.ss-empty { padding: 8px 10px; color: var(--muted); font-size: 13px; }
