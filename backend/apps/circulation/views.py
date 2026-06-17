@@ -1,0 +1,43 @@
+from datetime import date
+
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
+from .models import ActivityLog, BookRequest, Borrowing
+from .serializers import (
+    ActivityLogSerializer,
+    BookRequestSerializer,
+    BorrowingSerializer,
+)
+
+
+class BorrowBookViewSet(viewsets.ModelViewSet):
+    queryset = Borrowing.objects.prefetch_related("items__book")
+    serializer_class = BorrowingSerializer
+    search_fields = ["borrow_no", "member_id"]
+    filterset_fields = ["returned", "activity", "member_id"]
+
+    @action(detail=True, methods=["post"])
+    def return_book(self, request, pk=None):
+        borrowing = self.get_object()
+        if borrowing.returned:
+            return Response({"detail": "Already returned."}, status=status.HTTP_400_BAD_REQUEST)
+        borrowing.returned = True
+        borrowing.return_date = date.today()
+        borrowing.activity = Borrowing.Activity.RETURNED
+        borrowing.save(update_fields=["returned", "return_date", "activity"])
+        return Response(self.get_serializer(borrowing).data)
+
+
+class BookRequestViewSet(viewsets.ModelViewSet):
+    queryset = BookRequest.objects.all()
+    serializer_class = BookRequestSerializer
+    search_fields = ["book_title", "author", "request_no"]
+    filterset_fields = ["status"]
+
+
+class ActivityLogViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = ActivityLog.objects.all()
+    serializer_class = ActivityLogSerializer
+    search_fields = ["member_no", "description"]
