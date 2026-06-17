@@ -33,3 +33,15 @@ class DssTests(APITestCase):
         res = self.client.get("/api/dss/popular-books/?days=90")
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.data[0]["book__book_no"], "B001")
+
+    def test_trend_is_gap_filled_series(self):
+        res = self.client.get("/api/dss/trend/?days=14")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(res.data), 14)  # one point per day, gaps filled
+        self.assertEqual(sum(p["count"] for p in res.data), 1)  # the one seeded borrowing
+
+    def test_category_distribution(self):
+        res = self.client.get("/api/dss/categories/")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.data[0]["count"], 1)
+        self.assertEqual(res.data[0]["category"], "Uncategorized")  # seeded book has no category

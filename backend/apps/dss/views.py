@@ -46,6 +46,45 @@ class PopularBooks(APIView):
         return Response(list(rows))
 
 
+class BorrowingTrend(APIView):
+    """Borrowings per day over a trailing window, gap-filled to a continuous series."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        days = int(request.query_params.get("days", 30))
+        start = date.today() - timedelta(days=days - 1)
+        counts = dict(
+            BorrowItem.objects.filter(borrowing__on_date__gte=start)
+            .values_list("borrowing__on_date")
+            .annotate(n=Count("id"))
+            .values_list("borrowing__on_date", "n")
+        )
+        series = [
+            {"date": (start + timedelta(days=i)).isoformat(),
+             "count": counts.get(start + timedelta(days=i), 0)}
+            for i in range(days)
+        ]
+        return Response(series)
+
+
+class CategoryDistribution(APIView):
+    """How many titles sit in each catalogue/category (collection makeup)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        rows = (
+            Book.objects.values("category__name")
+            .annotate(count=Count("id"))
+            .order_by("-count")
+        )
+        return Response([
+            {"category": r["category__name"] or "Uncategorized", "count": r["count"]}
+            for r in rows
+        ])
+
+
 class AcquisitionRecommendations(APIView):
     """Recommend titles to acquire: high demand vs. low available stock."""
 
