@@ -22,9 +22,14 @@ class BookFilter(df.FilterSet):
 
 
 class BookViewSet(viewsets.ModelViewSet):
-    queryset = Book.objects.select_related("category", "publisher", "library").prefetch_related("authors")
+    # distinct() because searching authors__author_name can join multiple author
+    # rows per book and would otherwise return duplicates.
+    queryset = (
+        Book.objects.select_related("category", "publisher", "library")
+        .prefetch_related("authors").distinct()
+    )
     serializer_class = BookSerializer
-    search_fields = ["=id", "book_no", "book_title", "isbn"]
+    search_fields = ["=id", "book_no", "book_title", "isbn", "authors__author_name"]
     filterset_class = BookFilter
 
 

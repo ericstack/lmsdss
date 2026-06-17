@@ -73,7 +73,7 @@ export default function Books() {
         key={reloadKey}
         endpoint="/books/"
         columns={columns}
-        searchPlaceholder="Search title, book no, ISBN…"
+        searchPlaceholder="Search title, author, book no, ISBN…"
         toolbarRight={<button className="btn" onClick={() => setEditing({})}>+ New Book</button>}
       />
       {editing && (

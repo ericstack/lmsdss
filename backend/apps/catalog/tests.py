@@ -21,6 +21,18 @@ class BookApiTests(APITestCase):
         self.assertEqual(res.data["copies_available"], 3)
         self.assertEqual(res.data["status_label"], "New")
 
+    def test_search_by_author_name_no_duplicates(self):
+        a = Author.objects.create(author_name="Donald Knuth")
+        b1 = Book.objects.create(book_no="K1", book_title="TAOCP v1", book_copies=1, status=1)
+        b2 = Book.objects.create(book_no="K2", book_title="TAOCP v2", book_copies=1, status=1)
+        co = Author.objects.create(author_name="Knuth Coauthor")
+        for bk in (b1, b2):
+            bk.authors.add(a, co)  # two matching authors → must not duplicate the book
+        res = self.client.get("/api/books/?search=Knuth")
+        ids = [b["id"] for b in res.data["results"]]
+        self.assertEqual(sorted(ids), sorted([b1.id, b2.id]))
+        self.assertEqual(len(ids), len(set(ids)))
+
     def test_patch_and_delete(self):
         b = Book.objects.create(book_no="B2", book_title="X", book_copies=1, status=1)
         patch = self.client.patch(f"/api/books/{b.id}/", {"book_copies": 9}, format="json")

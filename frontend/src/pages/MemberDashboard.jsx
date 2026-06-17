@@ -60,7 +60,7 @@ export default function MemberDashboard() {
         <section className="panel">
           <h3>Search the catalog</h3>
           <input
-            placeholder="Search by title, book no or ISBN…"
+            placeholder="Search by title, author, book no or ISBN…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoFocus

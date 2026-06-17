@@ -103,7 +103,7 @@ export default function IssueForm({ onIssued, onCancel }) {
             <SearchSelect
               value={r.book}
               label={r.label}
-              placeholder="Search book by no, title or ISBN…"
+              placeholder="Search book by no, title, author or ISBN…"
               fetchOptions={fetchBooks}
               onChange={(opt) =>
                 setRow(i, opt
